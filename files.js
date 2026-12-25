@@ -11,7 +11,9 @@ const PARTS = [
   [104, 113, 'tasks-09', 'chapters-09'],
   [114, 123, 'tasks-09', 'chapters-10'],
   [124, 133, 'tasks-11', 'chapters-11'],
-  [134, 143, 'tasks-11', 'chapters-12']];
+  [134, 143, 'tasks-11', 'chapters-12'],
+  [144, 156, 'tasks-11', 'tasks-13', 'chapters-13'],
+  [157, 168, 'tasks-11', 'tasks-13', 'chapters-14']];
 // Review days take practice questions from these earlier days
 const REVIEW = {90: [69, 77], 91: [67], 92: [27, 47], 93: [67, 77], 117: [7, 77], 118: [27, 47], 123: [67, 77, 92]};
 const LAST = PARTS[PARTS.length - 1][1];

@@ -1274,5 +1274,5 @@ ${HOOK('bif', 1)}  int xfers = 0;
   always @(posedge PCLK) if (PRESETn && bif.PSEL && bif.PENABLE && bif.PREADY) xfers++;
 `); withDut(143);
 /* for the test scripts and for the lessons */
-TASK11.src = {TIMER, DRIVER, MONITOR, SBGOOD, PREDGOOD, COVGOOD};
+TASK11.src = {TIMER, IF, ITEM, ITEMF, C2S, EXP, DRIVER, MONITOR, AGENT, BASESEQ, SBGOOD, PREDGOOD, COVGOOD, CLK, HOOK, O, PK, C};
 }
