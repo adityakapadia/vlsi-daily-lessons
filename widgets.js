@@ -425,3 +425,31 @@ Object.assign(W, {
     box.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const k = b.parentNode.dataset.k, v = b.dataset.v; if (k === 't') t = v; else if (k === 'a') a = +v; else n = +v; draw(); box.querySelector(`[data-k="${k}"] [data-v="${v}"]`).focus(); }; draw();
   }
 });
+/* December: interviews */
+Object.assign(W, {
+  // The learner's own weak lessons, from the saved progress
+  weak(box) {
+    let rem = {}; const both = d => { const a = localDay(d), b = rem['day' + d]; return !a ? b : !b ? a : (b.updatedAt || 0) > (a.updatedAt || 0) ? b : a; };
+    const rate = p => { const r = [], f = p.form || {}, q = p.quiz || {}, l = p.lab || {}; let n = 0; const add = (k, t) => { n += k; r.push(t); };
+      if (p.status === 'needs_help') add(4, tx('you asked for help', 'आपने मदद माँगी थी')); if (f['f-conf'] === 'no') add(3, tx('not yet able to explain it', 'अभी समझा नहीं सकते')); if (f['f-conf'] === 'some') add(1, tx('can explain it with help', 'थोड़ी मदद से समझा सकते हैं'));
+      if (f['f-hard'] === 'hard') add(2, tx('it was hard', 'कठिन लगा था')); if (q.first != null && q.first <= 2) add(3 - q.first, tx(`first quiz ${q.first} of 4`, `पहला quiz 4 में से ${q.first}`)); if (l.attempts > 8) add(1, tx(`${l.attempts} practice questions needed`, `अभ्यास में ${l.attempts} सवाल लगे`)); return [n, r]; };
+    const draw = () => { const seen = LESSONS.filter(l => l.day < 234 && both(l.day)?.startedAt), L = seen.map(l => [l, ...rate(both(l.day))]).filter(x => x[1]).sort((a, b) => b[1] - a[1] || b[0].day - a[0].day).slice(0, 8);
+      box.innerHTML = L.length ? `<p>${tx(`From your ${seen.length} started lessons, the weakest first:`, `आपके शुरू किए ${seen.length} पाठों में से, सबसे कमज़ोर पहले:`)}</p><ol>${L.map(([l, , r]) => `<li><a href="${dayUrl(l.day)}">Day ${l.day}: ${esc(l.name)}</a><br><small>${r.join(', ')}</small></li>`).join('')}</ol>`
+        : `<p class="say">${seen.length ? tx(`${seen.length} lessons started and no weak one among them. Then test yourself with the practice below.`, `${seen.length} पाठ शुरू हुए, कमज़ोर कोई नहीं। तो नीचे के अभ्यास से खुद को जाँचें।`) : tx('This browser knows none of your lessons. Enter the passcode on the course page, then your progress appears here too.', 'इस browser को आपके पाठ नहीं पता। Course वाले पन्ने पर passcode डालें, तब आपकी progress यहाँ भी दिखेगी।')}</p>`; };
+    draw(); if (getPass()) api('GET').then(x => { rem = x.data || {}; draw(); }).catch(() => {});
+  },
+  // Find the clock in which a valid/ready channel breaks a rule
+  wdebug(box) {
+    let R, bad, kind, msg, ok = 0, all = 0; const K = {
+      drop: tx('valid fell without a transfer.', 'valid बिना transfer के गिर गया।'), data: tx('The data changed while valid waited for ready.', 'valid, ready का इंतज़ार कर रहा था और data बदल गया।')};
+    const make = () => { for (;;) { R = []; let v = 0, d = 0; for (let i = 0; i < 8; i++) { const wait = i && R[i - 1][0] && !R[i - 1][1]; if (!wait) { v = rnd(0, 3) ? 1 : 0; if (v) d = rnd(16, 255); } R.push([v, rnd(0, 1), d]); }
+      kind = pick(['drop', 'data', 'none']); bad = -1; const c = R.map((_, i) => i).filter(i => i && R[i - 1][0] && !R[i - 1][1]); if (kind !== 'none') { if (!c.length) continue; bad = pick(c);
+        if (kind === 'drop') R[bad][0] = 0; else { const o = R[bad][2]; for (let i = bad; i < 8; i++) { if (R[i][2] !== o) break; R[i][2] = o ^ 0x11; } } }
+      const f = []; for (let i = 1; i < 8; i++) if (R[i - 1][0] && !R[i - 1][1]) { if (!R[i][0]) f.push(i); else if (R[i][2] !== R[i - 1][2]) f.push(i); } if (kind === 'none' ? !f.length && c.length > 1 : f.length === 1 && f[0] === bad) break; }
+      msg = tx('In which clock does the sender break a rule? The values are those at the rising edge.', 'किस clock में भेजने वाला नियम तोड़ता है? Values rising edge की हैं।'); };
+    const draw = open => { box.innerHTML = `<div class="scroll">${wave([['valid', 'bit', R.map(x => x[0])], ['ready', 'bit', R.map(x => x[1])], ['data', 'bus', R.map(x => x[0] ? x[2].toString(16).toUpperCase().padStart(2, '0') : null)]], 8)}</div>
+      <div class="bar">${open ? `<button class="go" data-q="n">${tx('Next waveform', 'अगला waveform')}</button>` : R.map((_, i) => `<button class="plain" data-q="${i}">${i + 1}</button>`).join('') + `<button class="plain" data-q="x">${tx('No error', 'गलती नहीं')}</button>`}</div><p class="say" role="status">${msg}</p><p>${tx(`Right: ${ok} of ${all}`, `सही: ${all} में से ${ok}`)}</p>`; };
+    box.onclick = e => { const q = e.target.closest('[data-q]')?.dataset.q; if (!q) return; if (q === 'n') { make(); draw(); } else { all++; const good = q === 'x' ? bad < 0 : +q === bad; if (good) ok++;
+      msg = (good ? tx('Right. ', 'सही। ') : tx('No. ', 'नहीं। ')) + (bad < 0 ? tx('All rules are kept here.', 'यहाँ सारे नियम माने गए हैं।') : tx(`Clock ${bad + 1}: `, `Clock ${bad + 1}: `) + K[kind]); draw(true); } box.querySelector('button').focus(); }; make(); draw();
+  }
+});
