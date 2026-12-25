@@ -7,6 +7,7 @@ const CH_EN = {};   // English text for chapters: chapters-0N.en.js fills it
 const localize = (c, e) => LANG === 'hi' || !e ? c : {...c, ...e,
   steps: c.steps.map((s, i) => ({...s, ...e.steps[i], arg: e.steps[i].frames ? {frames: e.steps[i].frames} : s.arg})),
   quiz: c.quiz.map((q, i) => [e.quiz[i][0], e.quiz[i][1], q[2], e.quiz[i][2]]),
+  lab: {...c.lab, ...e.lab},
   task: c.task && {...c.task, text: e.task}};
 addEventListener('DOMContentLoaded', () => { if (LANG === 'hi') document.querySelectorAll('[data-t]').forEach(x => { x.textContent = x.dataset.t; });
   const b = document.getElementById('lang'); if (!b) return;

@@ -14,7 +14,7 @@ The site also works without storage. Progress then stays in that browser only.
 ## Files
 
 - `course.js`: map of the whole year. Day numbers come from this order, so reordering lessons would show saved progress on the wrong day. `course.en.js` is its English text, row for row.
-- `chapters-0N.js`: lessons in Hindi, with code, widgets and answer keys. `chapters-0N.en.js` is the English text over them.
+- `chapters-0N.js`: lessons in Hindi, with code, widgets and answer keys. `chapters-0N.en.js` is the English text over them. From February on, a lesson file holds both languages as `tx(english, hindi)`, and `tasks-0N.js` holds its simulator tasks (`sv: true` means Icarus cannot run it).
 - `lang.js`: the language choice, and `tx(english, hindi)` for text in scripts.
 - `engine.js`, `widgets.js`: the shared lesson page and its interactive figures.
 - `day1.html` (Hindi), `day1-en.html` (English), `day1.js`, `code1.js`: Day 1 has its own page.

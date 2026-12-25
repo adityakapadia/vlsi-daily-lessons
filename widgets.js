@@ -89,3 +89,54 @@ const W = {
       draw(); box.querySelector(`[data-q="${q}"]`).focus(); }; draw();
   }
 };
+/* SystemVerilog figures (Days 27 to 46) */
+Object.assign(W, {
+  // fork ... join, join_any, join_none: when does the parent go on?
+  forkj(box) {
+    let kind = 'join', v = {ka: 3, kb: 7, kc: 5};
+    box.innerHTML = `<div class="sl">${slider('ka', tx('Thread A', 'Thread A'), 1, 9, 1, 3, 'ns')}${slider('kb', tx('Thread B', 'Thread B'), 1, 9, 1, 7, 'ns')}${slider('kc', tx('Thread C', 'Thread C'), 1, 9, 1, 5, 'ns')}</div><div class="bar" id="kk"></div><div id="kd"></div><p class="say" id="ks" aria-live="polite"></p>`;
+    const draw = () => { const t = [v.ka, v.kb, v.kc], go = kind === 'join' ? Math.max(...t) : kind === 'join_any' ? Math.min(...t) : 0, left = t.filter(x => x > go).length;
+      $('kk').innerHTML = ['join', 'join_any', 'join_none'].map(k => `<button class="${k === kind ? 'on' : 'plain'}" data-q="${k}" aria-pressed="${k === kind}">${k}</button>`).join('');
+      const bar = (n, from, to, c) => `<p style="margin:6px 0;max-width:none">${n}<span style="display:block;height:18px;border-radius:4px;margin-left:${from * 10}%;width:${(to - from) * 10}%;min-width:3px;background:var(--${c})"></span></p>`;
+      $('kd').innerHTML = t.map((x, i) => bar('ABC'[i], 0, x, 'blue')).join('') + bar(tx('Parent after the fork', 'Fork के बाद parent'), go, 10, 'green');
+      $('ks').textContent = tx(`The parent goes on at ${go} ns. Threads still running then: ${left}.`, `Parent ${go} ns पर आगे बढ़ता है। तब भी चल रहे threads: ${left}.`); };
+    onSlide(box, x => { v = x; draw(); });
+    box.onclick = e => { const q = e.target.closest('[data-q]')?.dataset.q; if (q) { kind = q; draw(); } }; draw();
+  },
+  // rand next to randc
+  bag(box) {
+    let r = [], c = [], left = [];
+    const draw = () => { box.innerHTML = `<div class="bar"><button class="go" data-q="1">${tx('Randomize', 'Randomize करें')}</button><button class="plain" data-q="z">Reset</button></div><h4>rand bit [1:0]</h4><p class="align big">${r.join(' ') || '-'}</p><h4>randc bit [1:0]</h4><p class="align big">${c.map((x, i) => x + (i % 4 === 3 ? ' |' : '')).join(' ') || '-'}</p><p class="say" aria-live="polite">${left.length ? tx(`randc still has these left in this round: ${[...left].sort().join(', ')}`, `इस चक्कर में randc के पास बचे मान: ${[...left].sort().join(', ')}`) : tx('A new round begins: all four values are available.', 'नया चक्कर शुरू: चारों मान उपलब्ध हैं।')}</p>`; };
+    box.onclick = e => { const q = e.target.closest('[data-q]')?.dataset.q; if (!q) return; if (q === 'z' || r.length >= 16) { r = []; c = []; left = []; } if (q === '1') { if (!left.length) left = [0, 1, 2, 3]; r.push(rnd(0, 3)); c.push(left.splice(rnd(0, left.length - 1), 1)[0]); } draw(); }; draw();
+  },
+  // dist weights
+  dist(box) {
+    let v = {dr: 70, dw: 25, di: 5}, n = [0, 0, 0];
+    box.innerHTML = `<div class="sl">${slider('dr', tx('READ weight', 'READ का weight'), 0, 100, 5, 70, '')}${slider('dw', tx('WRITE weight', 'WRITE का weight'), 0, 100, 5, 25, '')}${slider('di', tx('IDLE weight', 'IDLE का weight'), 0, 100, 5, 5, '')}</div><div class="bar"><button class="go" data-q="1">${tx('100 randomize calls', '100 बार randomize')}</button></div><div id="dd"></div><p class="say" id="ds" aria-live="polite"></p>`;
+    const draw = () => { const w = [v.dr, v.dw, v.di], s = w[0] + w[1] + w[2], t = n[0] + n[1] + n[2]; $('dd').innerHTML = ['READ', 'WRITE', 'IDLE'].map((k, i) => `<p style="margin:6px 0;max-width:none">${k}: ${tx('expected', 'अपेक्षित')} ${s ? r2(100 * w[i] / s) : 0}%, ${tx('got', 'मिला')} ${t ? r2(100 * n[i] / t) : 0}%<span style="display:block;height:18px;border-radius:4px;min-width:2px;width:${t ? 100 * n[i] / t : 0}%;background:var(--${['blue', 'red', 'green'][i]})"></span></p>`).join('');
+      $('ds').textContent = !s ? tx('All weights are 0, so nothing can be chosen and randomize() fails.', 'सारे weights 0 हैं, इसलिए कुछ नहीं चुना जा सकता और randomize() fail होगा।') : t ? tx(`${t} calls so far. The more calls, the closer the result.`, `अब तक ${t} बार। जितनी ज़्यादा बार, नतीजा उतना पास।`) : tx('Set the weights, then press the button.', 'Weights चुनें, फिर button दबाएँ।'); };
+    onSlide(box, x => { v = x; n = [0, 0, 0]; draw(); });
+    box.onclick = e => { if (!e.target.closest('[data-q]')) return; const w = [v.dr, v.dw, v.di], s = w[0] + w[1] + w[2]; if (s) for (let i = 0; i < 100; i++) { let x = Math.random() * s, k = 0; while (x >= w[k]) x -= w[k++]; n[k]++; } draw(); }; draw();
+  },
+  // Bounded mailbox: put blocks when full, get blocks when empty
+  mbox(box) {
+    let q = [], n = 0, putW = null, getW = false, msg = tx('The mailbox is empty and has room for 3.', 'Mailbox खाली है और इसमें 3 की जगह है।');
+    const draw = () => { box.innerHTML = `<div class="bar"><button class="one" data-q="1" ${putW !== null ? 'disabled' : ''}>put()</button><button class="zero" data-q="g" ${getW ? 'disabled' : ''}>get()</button><button class="plain" data-q="z">Reset</button></div><p class="align big">[ ${[0, 1, 2].map(i => q[i] ?? '_').join(' | ')} ]</p><p>Generator: ${putW !== null ? tx(`waiting to put ${putW}`, `${putW} डालने के इंतज़ार में`) : tx('running', 'चल रहा है')}<br>Driver: ${getW ? tx('waiting for an item', 'item के इंतज़ार में') : tx('running', 'चल रहा है')}</p><p class="say" aria-live="polite">${msg}</p>`; };
+    box.onclick = e => { const b = e.target.closest('[data-q]')?.dataset.q; if (!b) return;
+      if (b === 'z') { q = []; n = 0; putW = null; getW = false; msg = tx('Empty again.', 'फिर से खाली।'); }
+      else if (b === '1') { const x = 'T' + n++; if (getW) { getW = false; msg = tx(`${x} went in, and the waiting driver took it at once.`, `${x} आया और इंतज़ार कर रहे driver ने तुरंत ले लिया।`); } else if (q.length === 3) { putW = x; msg = tx('Full: put() blocks, so the generator waits.', 'भरा है: put() रुक गया, generator इंतज़ार करेगा।'); } else { q.push(x); msg = tx(`${x} is in the mailbox.`, `${x} mailbox में है।`); } }
+      else if (q.length) { const x = q.shift(); msg = tx(`The driver took ${x}.`, `Driver ने ${x} लिया।`); if (putW !== null) { q.push(putW); msg += tx(` That made room, so ${putW} went in.`, ` जगह बनी, इसलिए ${putW} अंदर गया।`); putW = null; } }
+      else { getW = true; msg = tx('Empty: get() blocks, so the driver waits.', 'खाली है: get() रुक गया, driver इंतज़ार करेगा।'); } draw(); }; draw();
+  },
+  // Handles: shallow and deep copy
+  copy(box) {
+    let deep = false, a = {len: 4, id: 7}, b = null, msg = tx('One packet, one header.', 'एक packet, एक header।');
+    const obj = (t, l, h) => `<div><h4>${t}</h4><p class="align">len = ${l}<br>h &rarr; ${h}</p></div>`;
+    const draw = () => { box.innerHTML = `<div class="bar"><button class="${deep ? 'plain' : 'on'}" data-q="s" aria-pressed="${!deep}">${tx('Shallow', 'Shallow')}</button><button class="${deep ? 'on' : 'plain'}" data-q="d" aria-pressed="${deep}">${tx('Deep', 'Deep')}</button><button class="go" data-q="c">b = a.copy()</button><button class="plain" data-q="1" ${b ? '' : 'disabled'}>b.len = 99</button><button class="plain" data-q="h" ${b ? '' : 'disabled'}>b.h.id = 99</button></div><div class="two">${obj('a', a.len, 'H1')}${b ? obj('b', b.len, b.own ? 'H2' : 'H1') : ''}</div><p class="align big">H1.id = ${a.id}${b?.own ? `, H2.id = ${b.id}` : ''}</p><p class="say" aria-live="polite">${msg}</p>`; };
+    box.onclick = e => { const q = e.target.closest('[data-q]')?.dataset.q; if (!q) return;
+      if (q === 's' || q === 'd') { deep = q === 'd'; a = {len: 4, id: 7}; b = null; msg = tx('Now make the copy.', 'अब copy बनाएँ।'); }
+      if (q === 'c') { b = {len: a.len, id: a.id, own: deep}; msg = deep ? tx('b got its own header, H2.', 'b को अपना header H2 मिला।') : tx('Only the handle was copied: both point to H1.', 'सिर्फ handle copy हुआ: दोनों H1 की ओर इशारा करते हैं।'); }
+      if (q === '1' && b) { b.len = 99; msg = tx('len is a plain value, so a.len did not change.', 'len साधारण मान है, इसलिए a.len नहीं बदला।'); }
+      if (q === 'h' && b) { if (b.own) { b.id = 99; msg = tx('Only H2 changed. a is safe.', 'सिर्फ H2 बदला। a सुरक्षित है।'); } else { a.id = 99; msg = tx('H1 changed, so a.h.id is 99 too. This is the bug.', 'H1 बदल गया, इसलिए a.h.id भी 99 है। यही bug है।'); } } draw(); }; draw();
+  }
+});
