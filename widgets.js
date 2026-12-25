@@ -268,3 +268,28 @@ Object.assign(W, {
       draw(); box.querySelector(`[data-q="${a}"]`).focus(); }; draw();
   }
 });
+/* June: C, aptitude, interview preparation */
+Object.assign(W, {
+  // Eight bits and the usual operations
+  bitop(box) {
+    let x = 0b00101100, n = 2, last = '';
+    const hex = v => '0x' + v.toString(16).toUpperCase().padStart(2, '0');
+    const OP = [['x | (1 << n)', () => x | 1 << n], ['x & ~(1 << n)', () => x & ~(1 << n)], ['x ^ (1 << n)', () => x ^ 1 << n], ['x & (x - 1)', () => x & x - 1], ['x & -x', () => x & -x], ['x << 1', () => x << 1], ['x >> 1', () => x >> 1], ['~x', () => ~x]];
+    const draw = () => { box.innerHTML = `<p>${tx('Click a bit to choose n. Then click an operation.', 'n चुनने के लिए किसी bit पर click करें। फिर एक operation पर।')}</p><div class="bar" style="gap:4px;flex-wrap:nowrap">${[7, 6, 5, 4, 3, 2, 1, 0].map(i => `<button class="${i === n ? 'on' : 'plain'}" data-b="${i}" aria-pressed="${i === n}" aria-label="bit ${i}" style="flex:1;min-width:0;padding:8px 0"><b>${x >> i & 1}</b><br><small>${i}</small></button>`).join('')}</div><p class="align big">x = ${hex(x)}, n = ${n}</p><div class="bar">${OP.map(([t], i) => `<button class="plain" data-o="${i}"><code>${esc(t)}</code></button>`).join('')}</div><p class="say" aria-live="polite">${last || '&nbsp;'}</p>`; };
+    box.onclick = e => { const b = e.target.closest('[data-b]')?.dataset.b, o = e.target.closest('[data-o]')?.dataset.o; if (b != null) { n = +b; draw(); box.querySelector(`[data-b="${b}"]`).focus(); } if (o != null) { const y = OP[o][1]() & 255; last = `<code>${esc(OP[o][0])}</code>: ${hex(x)} &rarr; ${hex(y)}`; x = y; draw(); box.querySelector(`[data-o="${o}"]`).focus(); } }; draw();
+  },
+  // Padding in a struct: change the order of the members
+  pad(box) {
+    let m = [['char a', 1], ['int b', 4], ['char c', 1], ['double d', 8], ['short e', 2]];
+    const draw = () => { let u = 0; const cells = []; m.forEach(([t, s]) => { while (u % s) { cells.push(''); u++; } for (let i = 0; i < s; i++) cells.push(t.split(' ')[1]); u += s; }); while (u % 8) { cells.push(''); u++; }
+      box.innerHTML = `<div>${m.map(([t, s], i) => `<div class="bar" style="margin:4px 0;align-items:center"><code style="min-width:90px">${t};</code><span style="min-width:70px">${s} byte</span><button class="plain" data-u="${i}" ${i ? '' : 'disabled'} aria-label="${tx('Move up', 'ऊपर')} ${t}">${tx('Up', 'ऊपर')}</button></div>`).join('')}</div><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:420px">${cells.map((c, i) => `<span title="byte ${i}" style="text-align:center;border:1px solid var(--line);padding:4px 0;${c ? 'background:var(--ink);color:var(--bg)' : ''}">${c || '-'}</span>`).join('')}</div><p class="say" aria-live="polite">sizeof = ${u}, ${tx('padding', 'padding')} ${cells.filter(c => !c).length} byte</p>`; };
+    box.onclick = e => { const i = e.target.closest('[data-u]')?.dataset.u; if (i == null || +i === 0) return; [m[i], m[i - 1]] = [m[i - 1], m[i]]; draw(); (box.querySelector(`[data-u="${i - 1}"]:not(:disabled)`) || box.querySelector('[data-u="1"]')).focus(); }; draw();
+  },
+  // Speaking clock: parts with a time limit, a random question if there are any
+  clock(box, {parts, ask}) {
+    let t = 0, id = null, q = ask ? 0 : -1; const total = parts.reduce((a, p) => a + p[1], 0), mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    const draw = () => { let s = 0; const k = parts.findIndex(p => (s += p[1]) > t); box.innerHTML = `${ask ? `<p class="big">${ask[q]}</p>` : ''}<p class="align big" role="timer">${mmss(t)} / ${mmss(total)}</p><ol>${parts.map(([n, d], i) => `<li style="${id && i === k ? 'font-weight:700' : ''}">${n} (${mmss(d)})</li>`).join('')}</ol><div class="bar"><button class="go" data-q="s">${id ? tx('Stop', 'रोकें') : tx('Start', 'शुरू')}</button><button class="plain" data-q="z">Reset</button>${ask ? `<button class="plain" data-q="n">${tx('Another question', 'दूसरा सवाल')}</button>` : ''}</div><p class="say" aria-live="polite">${t >= total ? tx('Time is up. Did you finish your last sentence?', 'समय पूरा। क्या आखिरी वाक्य पूरा हुआ?') : ''}</p>`; };
+    const stop = () => { clearInterval(id); id = null; };
+    box.onclick = e => { const a = e.target.closest('[data-q]')?.dataset.q; if (!a) return; if (a === 's') { if (id) stop(); else { if (t >= total) t = 0; id = setInterval(() => { t++; if (t >= total) stop(); const f = box.contains(document.activeElement) ? document.activeElement.dataset.q : null; draw(); if (f) box.querySelector(`[data-q="${f}"]`).focus(); }, 1000); } } else { stop(); t = 0; if (a === 'n') q = (q + 1 + Math.floor(Math.random() * (ask.length - 1))) % ask.length; } draw(); box.querySelector(`[data-q="${a}"]`).focus(); }; draw();
+  }
+});
