@@ -1,20 +1,21 @@
-# VLSI रोज़ का पाठ
+# VLSI daily lessons
 
-जनवरी से दिसंबर 2027 का visual course। Build step नहीं है: static pages और एक serverless function (`api/progress.js`)।
+A visual course for January to December 2027, in English (default) and Hindi. No build step: static pages and one serverless function (`api/progress.js`).
 
-## Vercel पर
+## On Vercel
 
-1. Repository को Vercel में Import करें। Framework Preset: Other. Build command खाली।
-2. Storage में Upstash for Redis जोड़कर project से connect करें। इससे `KV_REST_API_URL` और `KV_REST_API_TOKEN` बनते हैं।
-3. Settings में Environment Variables में `COURSE_PASSCODE` डालें: अपना नया passcode, कम से कम 8 अक्षर।
-4. Redeploy करें और site के पहले page पर वही passcode डालें।
+1. Import the repository. Framework Preset: Other. Leave the build command empty.
+2. In Storage, add Upstash for Redis and connect it to the project. This creates `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+3. In Settings, Environment Variables, add `COURSE_PASSCODE`: a new passcode of at least 8 characters.
+4. Redeploy, then enter the same passcode on the first page of the site.
 
-Storage सेट न हो तब भी site चलती है। तब progress सिर्फ उस browser में रहता है।
+The site also works without storage. Progress then stays in that browser only.
 
 ## Files
 
-- `course.js`: पूरे साल का नक्शा। दिन के numbers इसी क्रम से बनते हैं, इसलिए lessons का क्रम बदलने से सहेजा progress गलत दिन पर दिखेगा।
-- `chapters-01.js`: chapters का content.
-- `engine.js`, `widgets.js`: chapter का ढाँचा और interactive चित्र।
-- `day1.html`, `day1.js`, `code1.js`: Day 1 का अलग page.
-- `sync.js`: browser और server के बीच progress.
+- `course.js`: map of the whole year. Day numbers come from this order, so reordering lessons would show saved progress on the wrong day. `course.en.js` is its English text, row for row.
+- `chapters-0N.js`: lessons in Hindi, with code, widgets and answer keys. `chapters-0N.en.js` is the English text over them.
+- `lang.js`: the language choice, and `tx(english, hindi)` for text in scripts.
+- `engine.js`, `widgets.js`: the shared lesson page and its interactive figures.
+- `day1.html` (Hindi), `day1-en.html` (English), `day1.js`, `code1.js`: Day 1 has its own page.
+- `sync.js`: progress between browser and server.

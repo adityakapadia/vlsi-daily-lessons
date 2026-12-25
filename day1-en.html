@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 1: FSM</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="site.css"></head><body>
+<header class="band top">
+  <button id="lang" class="langb"></button><h1>VLSI daily lessons</h1>
+  <p id="due"></p>
+  <nav class="scroll"><a href="day1-en.html" aria-current="page">Day 1 lesson</a><a href="index.html">Full course</a></nav>
+</header>
+<main id="v-lesson">
+  <div class="band"><h2>Day 1: a machine that recognizes 1011</h2>
+  <p>One full tour of an FSM: state diagram, waveform, Verilog and checking. About 50 minutes on this page, then 30 to 40 minutes on the simulator.</p>
+  <ol id="route"></ol></div>
+
+  <section class="band" data-s="run"><h3>Run the machine</h3>
+    <p>The input brings one bit at a time. Whenever the last four bits are <b>1011</b>, the machine must give <code>found = 1</code>. It does not store the old bits. It only remembers <b>how much of the pattern has matched so far</b>. That memory is called the state.</p>
+    <div class="play"><div class="scroll" id="dia1"></div>
+      <div class="bar"><button id="b0" class="zero">Send 0</button><button id="b1" class="one">Send 1</button><button id="demo" class="plain">Play 1011011</button><button id="rst" class="plain">Reset</button></div>
+      <p id="say1" class="say" aria-live="polite"></p><div class="scroll" id="wav1"></div></div>
+    <p><b>Your turn:</b> send 1 0 1 1 to reach <b>S4</b>, then reach <b>S4</b> again with only three more bits and no reset. The two matches share the <b>1</b> in the middle, so this is called an overlapping detector.</p>
+  </section>
+
+  <section class="band" data-s="rule"><h3>A rule tells you where each arrow goes</h3>
+    <p>You do not need to memorize the state diagram. The most common mistake is to go back to S0 on every wrong bit. The right rule is: <b>find the longest ending of the bits so far that is also a beginning of the pattern.</b> Its length is the next state.</p>
+    <div class="play"><p class="q" id="rq"></p><div class="bar" id="ropts"></div><div id="rans" aria-live="polite"></div></div>
+    <p id="rscore"></p>
+  </section>
+
+  <section class="band" data-s="mm"><h3>Moore and Mealy differ by one clock</h3>
+    <p>A <b>Moore</b> output depends only on the state. A <b>Mealy</b> output depends on both the state and the current input, so it shows up in the same cycle. Press any bit below to change it and compare the two outputs.</p>
+    <div class="play"><div class="bar bits" id="mbits"></div><div class="scroll" id="wav3"></div><p class="say" id="say3"></p></div>
+    <div class="two"><div><h4>Moore</h4><p>5 states for 1011. The output comes one clock later, but it is steady for the whole cycle. If several state bits go through logic to form the output, it can still glitch. Register the output to be fully safe.</p></div>
+    <div><h4>Mealy</h4><p>4 states are enough and the answer comes sooner. The price is that an input glitch can go straight to the output, and there is a combinational timing path from input to output.</p></div></div>
+  </section>
+
+  <section class="band" data-s="rtl"><h3>From diagram to Verilog</h3>
+    <p>Keep three parts separate: state register, next-state logic and output logic. Read the correct code first, then open the three mistakes. Every result comes from running this very code in Icarus Verilog with a testbench of 500 random bits.</p>
+    <div class="play"><div class="bar" id="ctabs"></div><pre id="code" tabindex="0"></pre><div id="cnote" aria-live="polite"></div></div>
+  </section>
+
+  <section class="band" data-s="lab"><h3>Lab: your 1101 detector</h3>
+    <p>Now the pattern is <b>1101</b>, overlapping and Moore. Choose the next state for every state. S1 means "1" has matched, S2 "11", S3 "110" and S4 "1101".</p>
+    <div class="play lab"><table><thead><tr><th>State</th><th>on bit 0</th><th>on bit 1</th></tr></thead><tbody id="ltab"></tbody></table>
+      <div class="scroll" id="dia5"></div>
+      <div class="bar"><button id="check" class="go">Check the machine</button></div><div id="lres" aria-live="polite"></div></div>
+    <p>The check uses a <b>golden model</b> that looks directly at the last four bits. The page runs all 2046 inputs of 1 to 10 bits and shows the shortest one where the two differ. This is the basic idea of Design Verification.</p>
+  </section>
+
+  <section class="band" data-s="quiz"><h3>Six questions, five correct to pass</h3>
+    <p>Your first score is recorded separately, because it shows what you need to revise.</p>
+    <div id="quiz"></div><div class="bar"><button id="qgo" class="go">Check answers</button></div><p id="qres" class="say" aria-live="polite"></p>
+  </section>
+
+  <section class="band" data-s="done"><h3>Run it in a simulator and finish Day 1</h3>
+    <p>Open <a href="https://www.edaplayground.com">EDA Playground</a> and log in. Put the testbench below on the left. Write your <code>seq1101</code> on the right, choose Icarus Verilog and press Run. The table from the lab is your next-state logic.</p>
+    <div class="two code2"><div><h4>Module ports</h4><button class="plain" data-copy="p">Copy</button><pre id="cp"></pre></div>
+    <div><h4>Testbench</h4><button class="plain" data-copy="t">Copy</button><pre id="ct"></pre></div></div>
+    <form id="fb">
+      <label for="f-out">The RESULT line from your simulation</label><input id="f-out" placeholder="RESULT ... checks=... errors=... hits=...">
+      <label for="f-why">In your own words: in the 1101 detector, why did you choose that next state when 1 arrives in S4?</label><textarea id="f-why" rows="3"></textarea>
+      <div class="two"><div><label for="f-hard">How was the lesson?</label><select id="f-hard"><option value="">Choose</option><option value="easy">Too easy</option><option value="ok">About right</option><option value="hard">Hard</option></select></div>
+      <div><label for="f-conf">Could you build a new FSM without looking?</label><select id="f-conf"><option value="">Choose</option><option value="yes">Yes, on my own</option><option value="some">With some help</option><option value="no">Not yet</option></select></div></div>
+      <label for="f-note">Where did you get stuck, or what should change in the next lesson? (optional)</label><textarea id="f-note" rows="2"></textarea>
+      <ul id="todo"></ul>
+      <div class="bar"><button id="submit" class="go" type="submit">Finish Day 1</button><button id="help" class="plain" type="button">I am stuck, record my work so far</button></div>
+    </form>
+    <div id="final" aria-live="polite"></div>
+    <h4>References for this lesson</h4>
+    <ul><li><a href="https://nptel.ac.in/courses/106105165/">NPTEL: Hardware Modeling using Verilog</a>, Prof. Indranil Sengupta, IIT Kharagpur. Lectures 23 and 24 cover FSMs.</li>
+    <li><a href="https://homepages.thm.de/~hg53/hes-ws2122/aufgabe1/CummingsSNUG1998SJ_FSM.pdf">Clifford Cummings: State Machine Coding Styles for Synthesis</a>. The classic paper on the style with two always blocks.</li>
+    <li>Book: Harris and Harris, <i>Digital Design and Computer Architecture</i>, the chapter on sequential logic. Look for it in your college library.</li></ul>
+  </section>
+  <div class="band foot"><button id="prev" class="plain">Back</button><span id="save"></span><button id="next" class="go">Next</button></div>
+</main>
+<script src="lang.js"></script><script>if (LANG === 'hi') location.replace('day1.html');</script><script src="course.js"></script><script src="course.en.js"></script><script src="lib.js"></script><script src="sync.js"></script><script src="code1.js"></script><script src="day1.js"></script>
+</body></html>

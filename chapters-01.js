@@ -113,7 +113,7 @@ task: {text: '2-FF synchronizer लिखें। Async, active-low reset स�
   input  wire clk, rst_n, d,
   output wire q
 );
-  // दो flops, बीच में कोई logic नहीं
+  // two flops, no logic between them
 endmodule`, tb: `\`timescale 1ns/1ps
 module tb;
   reg clk = 0, rst_n = 0, d = 0, g1, g2;
@@ -131,7 +131,7 @@ module tb;
       d = $random;
       rst_n = (i % 17) != 16;
       #1 checks = checks + 1;
-      if (q !== g2) errors = errors + 1;   // async reset की जाँच
+      if (q !== g2) errors = errors + 1;   // checks the async reset
       @(negedge clk);
       checks = checks + 1;
       if (q !== g2) begin
@@ -162,7 +162,7 @@ task: {text: 'Depth 8 FIFO का pointer block लिखें। Testbench स
   output reg  [3:0] wptr, rptr,
   output wire [3:0] count
 );
-  // Async reset, push पर wptr, pop पर rptr
+  // async reset, wptr moves on push, rptr on pop
 endmodule`, tb: `\`timescale 1ns/1ps
 module tb;
   reg clk = 0, rst_n = 0, push = 0, pop = 0;
@@ -212,7 +212,7 @@ task: {text: 'पूरा sync FIFO लिखें। <code>rdata</code> ह�
 );
   reg [7:0] mem [0:7];
   reg [3:0] wptr, rptr;
-  // आपका code
+  // your code
 endmodule`, tb: `\`timescale 1ns/1ps
 module tb;
   reg clk = 0, rst_n = 0, wr_en = 0, rd_en = 0;
@@ -237,7 +237,7 @@ module tb;
     rst_n = 1;
     #1 check;
     for (i = 0; i < 2000; i = i + 1) begin
-      // बारी-बारी: ज़्यादा writes, फिर ज़्यादा reads, ताकि full और empty दोनों आएँ
+      // alternate write-heavy and read-heavy phases to reach full and empty
       wr_en = ((i / 40) % 2) ? (($random & 3) == 0) : (($random & 3) != 0);
       rd_en = ((i / 40) % 2) ? (($random & 3) != 0) : (($random & 3) == 0);
       wdata = $random;

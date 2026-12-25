@@ -1,7 +1,7 @@
-// GET /api/progress        सभी दिनों का progress
-// GET /api/progress?id=dayN एक दिन
-// PUT /api/progress?id=dayN एक दिन सहेजें
-// Env: COURSE_PASSCODE (खुद चुनें), KV_REST_API_URL और KV_REST_API_TOKEN (Upstash integration देता है)
+// GET /api/progress        progress for all days
+// GET /api/progress?id=dayN one day
+// PUT /api/progress?id=dayN save one day
+// Env: COURSE_PASSCODE (you choose it), KV_REST_API_URL and KV_REST_API_TOKEN (from the Upstash integration)
 const { createHash, timingSafeEqual } = require('node:crypto');
 const HASH = 'vlsi:progress', MAX = 60000, TRIES = 20;
 const sha = s => createHash('sha256').update(String(s)).digest();
@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
     return (await r.json()).result;
   };
   try {
-    // गलत passcode की गिनती, ताकि अंदाज़ा लगाकर कोई अंदर न आए
+    // Count wrong passcodes so nobody can guess their way in
     const ip = String(req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
     const failKey = 'vlsi:fail:' + sha(ip).toString('hex').slice(0, 16);
     if (Number(await redis('GET', failKey)) >= TRIES) return res.status(429).json({ error: 'too many tries' });

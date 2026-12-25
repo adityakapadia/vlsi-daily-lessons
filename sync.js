@@ -1,5 +1,5 @@
-// Progress: पहले इस browser में, और passcode दिया हो तो server पर भी।
-// Lesson pages सिर्फ window.claude.use('db') को जानते हैं, इसलिए वही interface यहाँ बनता है।
+// Progress lives in this browser first, and on the server too once a passcode is given.
+// Lesson pages only know window.claude.use('db'), so this file provides that interface.
 const PASS_KEY = 'vlsi-passcode';
 const getPass = () => { try { return localStorage.getItem(PASS_KEY) || ''; } catch { return ''; } };
 const setPass = p => { try { p ? localStorage.setItem(PASS_KEY, p) : localStorage.removeItem(PASS_KEY); } catch {} };

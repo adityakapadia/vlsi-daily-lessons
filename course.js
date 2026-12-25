@@ -1,4 +1,5 @@
-// पूरे साल का नक्शा। हर row: सोमवार | विषय | सोम से शुक्र के पाँच lessons | शनिवार का काम
+// The year's map. Each row: Monday | theme | five lessons, Monday to Friday | Saturday work.
+// course.en.js holds the English text for the same rows, in the same order. Never reorder: day numbers come from here.
 const MONTHS = [
  ['जनवरी','Digital और RTL की नींव','Sync FIFO का RTL और self-checking testbench GitHub पर',`
 2026-12-28|FSM से timing तक|FSM का RTL और reset;Setup और hold;Metastability और 2-FF synchronizer;Sync FIFO के pointers;Full और empty|FIFO का पहला RTL और test; विभाग को email; GitHub और EDA Playground account

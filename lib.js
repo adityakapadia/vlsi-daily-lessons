@@ -1,4 +1,4 @@
-// सभी pages के साझा helpers
+// Helpers shared by all pages
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 /* ---------- Waveform ---------- */
@@ -17,11 +17,12 @@ function wave(rows, n) {
 }
 
 
-// Course map: हर lesson को दिन का number और तारीख यहीं से मिलती है
+// Course map: every lesson gets its day number and date here
 const LESSONS = [{day: 1, date: '2026-12-25', name: 'FSM: 1011 detector', month: -1, week: null}];
+if (LANG === 'en') MONTHS.forEach((m, i) => { const e = MONTHS_EN[i], w = e[3].trim().split('\n'); m[3] = m[3].trim().split('\n').map((l, k) => l.split('|')[0] + '|' + w[k]).join('\n'); m[0] = e[0]; m[1] = e[1]; m[2] = e[2]; });
 MONTHS.forEach((m, mi) => m[3].trim().split('\n').forEach(l => {
   const [mon, week, list, sat] = l.split('|');
   list.split(';').forEach((name, i) => LESSONS.push({day: LESSONS.length + 1, date: new Date(Date.parse(mon) + i * 864e5).toISOString().slice(0, 10), name, month: mi, week, mon, sat}));
 }));
-const dateHi = s => new Intl.DateTimeFormat('hi-IN', {day: 'numeric', month: 'long', timeZone: 'UTC', numberingSystem: 'latn'}).format(new Date(s + 'T00:00Z'));
-const dayUrl = d => d === 1 ? 'day1.html' : 'day.html?d=' + d;
+const dateHi = s => new Intl.DateTimeFormat(tx('en-GB', 'hi-IN'), {day: 'numeric', month: 'long', timeZone: 'UTC', numberingSystem: 'latn'}).format(new Date(s + 'T00:00Z'));
+const dayUrl = d => d === 1 ? tx('day1-en.html', 'day1.html') : 'day.html?d=' + d;

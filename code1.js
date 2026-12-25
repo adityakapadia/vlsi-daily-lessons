@@ -1,4 +1,4 @@
-// Day 1 का Verilog. Page और simulation test दोनों इसी file से पढ़ते हैं.
+// Verilog for Day 1. The page and the simulation tests both read this file.
 const CODE_OK = `module seq1011 (
   input  wire clk, rst_n, din,
   output wire found
@@ -50,7 +50,7 @@ module tb;
 
   always #5 clk = ~clk;
 
-  // Golden model: पिछले 4 bits याद रखो
+  // Golden model: remember the last 4 bits
   always @(posedge clk or negedge rst_n)
     if (!rst_n) hist <= 4'b0000;
     else        hist <= {hist[2:0], din};
@@ -78,5 +78,5 @@ const CODE_PORTS = `module seq1101 (
   input  wire clk, rst_n, din,
   output wire found
 );
-  // आपका Moore FSM यहाँ
+  // your Moore FSM here
 endmodule`;
