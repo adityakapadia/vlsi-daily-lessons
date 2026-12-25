@@ -61,7 +61,7 @@ const done = i => i < N ? S.seen.includes(i) : i === N ? S.lab.passed : i === N 
 function marks() { $('route').innerHTML = TABS.map((n, i) => `<li class="${i <= S.step ? 'past' : ''} ${done(i) ? 'ok' : ''}"><button data-g="${i}" aria-label="${n}" ${i === S.step ? 'aria-current="step"' : ''}><i>${i + 1}</i>${n}</button></li>`).join(''); const n = need(); $('todo').innerHTML = n.map(x => `<li>${x}</li>`).join(''); $('submit').disabled = n.length > 0; }
 const born = new Set();
 function go(i, user) { if (user && i > S.step && S.step < N && !S.seen.includes(S.step)) S.seen.push(S.step); S.step = Math.max(0, Math.min(TABS.length - 1, i)); if (user) { touch(); save(); }
-  document.querySelectorAll('[data-s]').forEach(x => { x.hidden = +x.dataset.s !== S.step; }); const st = C.steps[S.step]; if (st?.w && !born.has(S.step)) { born.add(S.step); W[st.w]($('w' + S.step), st.arg); }
+  document.querySelectorAll('section[data-s]').forEach(x => { x.hidden = +x.dataset.s !== S.step; }); const st = C.steps[S.step]; if (st?.w && !born.has(S.step)) { born.add(S.step); W[st.w]($('w' + S.step), st.arg); }
   $('prev').disabled = S.step === 0; $('next').style.visibility = S.step === TABS.length - 1 ? 'hidden' : ''; marks(); if (user) $('route').scrollIntoView({block: 'start'}); }
 $('route').onclick = e => { const t = e.target.closest('[data-g]'); if (t) go(+t.dataset.g, true); }; $('prev').onclick = () => go(S.step - 1, true); $('next').onclick = () => go(S.step + 1, true);
 function touch() { act = Date.now(); if (!S.startedAt) S.startedAt = act; }

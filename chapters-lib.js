@@ -54,3 +54,5 @@ function r1(x) { return Math.round(x * 10) / 10; }
 function r2x(x) { return Math.round(x * 100) / 100; }
 const EN = (d, pairs) => () => { const x = CH[d].lab.gen(), t = s => [...pairs, ['।', '.']].reduce((a, [f, r]) => a.replaceAll(f, r), s); return {...x, q: t(x.q), why: t(x.why)}; };
 const HE = 'Book: Harris and Harris, <i>Digital Design and Computer Architecture</i>, ', WE = 'Book: Weste and Harris, <i>CMOS VLSI Design</i>, ';
+// SystemVerilog testbench: head holds module and signals, body ends inside an open initial block
+const svTB = (head, body) => `\`timescale 1ns/1ps\n${head}\n  int checks = 0, errors = 0;\n  function void expect_eq(string what, int got, int want);\n    checks++;\n    if (got != want) begin\n      errors++;\n      if (errors <= 5) $display("ERROR t=%0t %s: got %0d, expected %0d", $time, what, got, want);\n    end\n  endfunction\n${body}\n    ${RES}\n    $finish;\n  end\nendmodule`;
