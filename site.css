@@ -71,3 +71,4 @@ input[type=range]{padding:0;border:0;accent-color:var(--blue);background:none}
 .cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:640px;text-align:center}.cells div{border:2px solid var(--line);border-radius:8px;padding:8px 0;background:var(--bg);font:700 16px 'JetBrains Mono',monospace}.cells .full{background:var(--blue);color:var(--on);border-color:var(--blue)}.cells i{font:600 14px Mukta,sans-serif;min-height:24px;display:block}
 .langb{float:inline-end;background:#fff;color:#0d1016;margin-inline-start:12px}
 .q{white-space:pre-wrap;overflow-wrap:anywhere}.q.code{font-family:ui-monospace,Consolas,monospace;font-size:15px;line-height:1.6}
+pre,code,.align,.q,.play,#quiz,textarea,input{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}

@@ -140,3 +140,29 @@ Object.assign(W, {
       if (q === 'h' && b) { if (b.own) { b.id = 99; msg = tx('Only H2 changed. a is safe.', 'सिर्फ H2 बदला। a सुरक्षित है।'); } else { a.id = 99; msg = tx('H1 changed, so a.h.id is 99 too. This is the bug.', 'H1 बदल गया, इसलिए a.h.id भी 99 है। यही bug है।'); } } draw(); }; draw();
   }
 });
+/* Assertions and coverage (Days 47 to 66) */
+Object.assign(W, {
+  // Click a small waveform and see where a property passes or fails. arg.props = [[text, signals, fn(w, i) -> null (no attempt) | true | false | 'open'], ...]
+  sva(box, {props}) {
+    const N = 8; let p = 0, w = {};
+    const fill = () => { w = {}; props[p][1].forEach((s, k) => { w[s] = Array.from({length: N}, (_, i) => props[p][3][k][i]); }); };
+    const draw = () => { const [t, sig, f] = props[p], res = Array.from({length: N}, (_, i) => f(w, i)), c = {fail: 0, pass: 0, open: 0, vac: 0};
+      res.forEach(r => c[r === null ? 'vac' : r === 'open' ? 'open' : r ? 'pass' : 'fail']++);
+      const cell = 'padding:0;min-width:0;height:36px;border-radius:4px;font-size:15px';
+      box.innerHTML = `${props.length > 1 ? `<div class="bar">${props.map((x, i) => `<button class="${i === p ? 'on' : 'plain'}" data-p="${i}" aria-pressed="${i === p}">${i + 1}</button>`).join('')}</div>` : ''}<p class="align">${esc(t)}</p><div style="display:grid;grid-template-columns:54px repeat(${N},1fr);gap:3px;align-items:center"><span>clk</span>${res.map((_, i) => `<span style="text-align:center">${i + 1}</span>`).join('')}${sig.map(s => `<b>${s}</b>` + w[s].map((v, i) => `<button class="${v ? 'on' : 'plain'}" style="${cell}" data-s="${s}" data-i="${i}" aria-label="${s} ${tx('at clock', 'clock')} ${i + 1}: ${v}">${v}</button>`).join('')).join('')}<span></span>${res.map(r => `<b style="text-align:center;color:var(--${r === false ? 'red' : 'green'})">${r === null ? '' : r === 'open' ? '?' : r ? '✓' : '✗'}</b>`).join('')}</div><p class="say" aria-live="polite">${tx(`Passed: ${c.pass}, failed: ${c.fail}, no attempt that counts: ${c.vac}${c.open ? `, still open at the end: ${c.open}` : ''}.`, `पास: ${c.pass}, फेल: ${c.fail}, जो गिने नहीं जाते: ${c.vac}${c.open ? `, अंत में अधूरे: ${c.open}` : ''}.`)}</p>`; };
+    box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) { p = +b.dataset.p; fill(); } else if (b.dataset.s) { const a = w[b.dataset.s], i = +b.dataset.i; a[i] = a[i] ? 0 : 1; } draw(); };
+    fill(); draw();
+  },
+  // Coverage grid: random hits fill it slowly, a directed click closes a hole
+  cover(box, {rows, cols, weight, dead}) {
+    let n = {}, tot = 0, last = '';
+    const draw = () => { const all = rows.length * cols.length, hit = Object.keys(n).length;
+      box.innerHTML = `<div class="bar"><button class="go" data-q="1">${tx('5 random tests', '5 random tests')}</button><button class="plain" data-q="z">Reset</button></div><div style="display:grid;grid-template-columns:auto repeat(${cols.length},1fr);gap:4px;align-items:center"><span></span>${cols.map(c => `<b style="text-align:center;font-size:14px">${c}</b>`).join('')}${rows.map((r, i) => `<b>${r}</b>` + cols.map((c, k) => { const v = n[i + ',' + k] || 0; return `<button class="${v ? 'on' : 'plain'}" style="padding:0;min-width:0;height:44px" data-c="${i},${k}" aria-label="${r}, ${c}: ${v}">${v}</button>`; }).join('')).join('')}</div><p class="say" aria-live="polite">${tx(`Coverage ${Math.round(100 * hit / all)}%, ${hit} of ${all} bins, ${tot} tests.`, `Coverage ${Math.round(100 * hit / all)}%, ${all} में से ${hit} bins, ${tot} tests.`)} ${last}</p>`; };
+    const add = k => { n[k] = (n[k] || 0) + 1; tot++; };
+    box.onclick = e => { const b = e.target.closest('button'); if (!b) return; last = '';
+      if (b.dataset.q === 'z') { n = {}; tot = 0; }
+      else if (b.dataset.q) for (let t = 0; t < 5; t++) { let x = Math.random() * weight.reduce((a, c) => a + c, 0), i = 0; while (x >= weight[i]) x -= weight[i++]; const k = Math.floor(i / cols.length) + ',' + i % cols.length; add(k); }
+      else { add(b.dataset.c); if (dead === b.dataset.c) last = tx('Random tests never come here. You needed a directed test.', 'Random tests यहाँ कभी नहीं आते। Directed test ही चाहिए था।'); }
+      draw(); }; draw();
+  }
+});
