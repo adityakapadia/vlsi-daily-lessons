@@ -1,51 +1,7 @@
 // Simulator tasks for April (Days 67 to 91). Lesson text is in chapters-06.js and chapters-07.js.
 const TASK6 = {};
 {
-const HEAD = '`timescale 1ns/1ps\n`include "uvm_macros.svh"\n';
-// UVM task: the design is package my_pkg, the test class goes into tb_pkg, body runs at the end, in a final block
-const U = (n, design, cls, body, pre = '', loc = '') => { TASK6[n] = {design: HEAD + design, sv: 'uvm', tb: `${HEAD}
-package chk_pkg;
-  int checks = 0, errors = 0;
-  function automatic void expect_eq(string what, int got, int want);
-    checks++;
-    if (got != want) begin
-      errors++;
-      if (errors <= 5) $display("ERROR t=%0t %s: got %0d, expected %0d", $time, what, got, want);
-    end
-  endfunction
-endpackage
-
-package tb_pkg;
-  import uvm_pkg::*;
-  import chk_pkg::*;
-  import my_pkg::*;
-${cls}
-endpackage
-
-module automatic tb;
-  import uvm_pkg::*;
-  import chk_pkg::*;
-  import tb_pkg::*;
-${loc}  uvm_root top;
-  initial begin
-    top = uvm_root::get();
-${pre}    run_test("test");              // UVM calls $finish after the last phase
-  end
-  initial begin                     // safety net if the test never ends
-    #1ms;
-    errors++;
-    $display("ERROR the test did not end");
-    $finish;
-  end
-  final begin                       // runs at $finish
-${body}
-    ${RES}
-  end
-endmodule`}; };
-const NEW = '  function new(string name, uvm_component parent);\n    super.new(name, parent);\n  endfunction\n';
-const C = (name, base, body) => `class ${name} extends ${base};\n  \`uvm_component_utils(${name})\n${NEW}${body}endclass\n`;
-const ind = s => s.split('\n').map(l => l && '  ' + l).join('\n');
-const P = body => `package my_pkg;\n  import uvm_pkg::*;\n\n${ind(body)}endpackage`;
+const U = (n, ...x) => { TASK6[n] = uvmTask(...x); }, C = UC, P = UP;
 
 U(67, P(C('driver', 'uvm_driver', '') + '\n' + C('monitor', 'uvm_monitor', '') + '\n' + C('scoreboard', 'uvm_scoreboard', '') + '\n' +
 C('agent', 'uvm_agent', `  driver drv;

@@ -239,3 +239,32 @@ Object.assign(W, {
     onSlide(box, v => { const D = [1, 2, 3, 4, 5, 6].map(n => n * v.lf2 ** (1 / n) + n), m = Math.min(...D), k = D.indexOf(m) + 1; $('lb').innerHTML = D.map((d, i) => `<p style="margin:6px 0;max-width:none">${tx(`${i + 1} stages, each ${r2(v.lf2 ** (1 / (i + 1)))} times bigger: delay ${r2(d)}`, `${i + 1} stages, हर एक ${r2(v.lf2 ** (1 / (i + 1)))} गुना बड़ा: delay ${r2(d)}`)}<span style="display:block;height:14px;border-radius:4px;width:${Math.min(100, d / m * 25)}%;background:var(--${i + 1 === k ? 'green' : 'blue'})"></span></p>`).join(''); $('lt').textContent = tx(`Fastest: ${k} stages`, `सबसे तेज़: ${k} stages`); });
   }
 });
+/* UVM agent and environment (Days 94 to 103) */
+Object.assign(W, {
+  // Sequencer arbitration: three sequences wait, the driver asks for the next item
+  sqarb(box) {
+    const Q = [['A', 100], ['B', 100], ['C', 500]]; let mode = 'FIFO', left, log;
+    const init = () => { left = [3, 3, 3]; log = []; }; init();
+    let order = [0, 1, 2];
+    const draw = () => { box.innerHTML = `<div class="bar">${['FIFO', 'STRICT_FIFO'].map(m => `<button class="${m === mode ? 'on' : 'plain'}" data-q="${m}" aria-pressed="${m === mode}">${m}</button>`).join('')}</div><div class="two" style="grid-template-columns:repeat(3,1fr)">${Q.map(([n, p], i) => `<div><h4>${n}</h4><p>${tx('Priority', 'Priority')} ${p}<br>${tx('Items left', 'बचे items')}: ${left[i]}</p></div>`).join('')}</div><div class="bar"><button class="go" data-q="g" ${left.some(x => x) ? '' : 'disabled'}>get_next_item</button><button class="plain" data-q="z">Reset</button></div><p class="align big">${log.join(' ') || '-'}</p><p class="say" aria-live="polite">${mode === 'FIFO' ? tx('FIFO: the one that has waited longest goes first. The priority is ignored.', 'FIFO: जो सबसे देर से रुका है वह पहले। Priority नहीं देखी जाती।') : tx('STRICT_FIFO: the highest priority goes first. Among equals, the one that has waited longest.', 'STRICT_FIFO: सबसे ऊँची priority पहले। बराबर वालों में जो सबसे देर से रुका है।')}</p>`; };
+    box.onclick = e => { const q = e.target.closest('[data-q]')?.dataset.q; if (!q) return;
+      if (q === 'g') { const w = order.filter(i => left[i]), k = mode === 'FIFO' ? w[0] : w.reduce((a, i) => Q[i][1] > Q[a][1] ? i : a, w[0]); left[k]--; log.push(Q[k][0]); order = [...order.filter(i => i !== k), k]; } else { if (q !== 'z') mode = q; init(); order = [0, 1, 2]; }
+      draw(); (box.querySelector(`[data-q="${q}"]:not(:disabled)`) || box.querySelector('[data-q="z"]')).focus(); }; draw();
+  },
+  // Scoreboard queue: play the design yourself
+  sbq(box) {
+    let q = [], n = 0, ok = 0, err = [], msg = '';
+    const reset = () => { q = []; n = 0; ok = 0; err = []; msg = tx('Send some items in.', 'कुछ items अंदर भेजें।'); }; reset();
+    const draw = () => { box.innerHTML = `<div class="bar"><button class="zero" data-q="i">${tx('Item goes in', 'Item अंदर')}</button><button class="zero" data-q="o">${tx('Right output', 'सही output')}</button><button class="plain" data-q="w">${tx('Wrong output', 'गलत output')}</button><button class="plain" data-q="s">${tx('One item gets lost', 'एक item खो जाए')}</button></div><div class="bar"><button class="go" data-q="e">${tx('End of test', 'Test का अंत')}</button><button class="plain" data-q="z">Reset</button></div><h4>${tx('Expected', 'अपेक्षित')}</h4><p class="align big">[ ${q.join(' | ') || '-'} ]</p><p>${tx('Matches', 'मेल खाए')}: ${ok}, UVM_ERROR: ${err.length}</p><p class="say" aria-live="polite">${msg}</p>`; };
+    const cmp = v => { const e = q.shift(); if (e === undefined) { err.push(1); msg = tx(`SB_EXTRA: got ${v}, nothing was expected.`, `SB_EXTRA: ${v} मिला, कुछ अपेक्षित नहीं था।`); } else if (e === v) { ok++; msg = tx(`${v} is right.`, `${v} सही है।`); } else { err.push(1); msg = tx(`SB_DATA: got ${v}, expected ${e}.`, `SB_DATA: ${v} मिला, ${e} अपेक्षित था।`); } };
+    let dut = [];
+    box.onclick = e => { const a = e.target.closest('[data-q]')?.dataset.q; if (!a) return;
+      if (a === 'z') { reset(); dut = []; }
+      if (a === 'i') { const v = 10 + n++; q.push(v); dut.push(v); if (q.length > 7) { q.shift(); dut.shift(); } msg = tx(`The input monitor reports ${v}.`, `Input monitor ने ${v} बताया।`); }
+      if (a === 'o') { if (dut.length) cmp(dut.shift()); else { cmp(99); } }
+      if (a === 'w') { dut.shift(); cmp(77); }
+      if (a === 's') { if (dut.length) { const v = dut.shift(); msg = tx(`The design lost ${v}. Nobody has noticed yet. Continue with right outputs.`, `Design ने ${v} खो दिया। अभी किसी को पता नहीं। आगे सही outputs दें।`); } else msg = tx('The design is empty.', 'Design खाली है।'); }
+      if (a === 'e') { if (q.length) { err.push(1); msg = tx(`SB_LOST: ${q.length} items never came out.`, `SB_LOST: ${q.length} items बाहर नहीं आए।`); } else msg = tx('Nothing left over.', 'कुछ बाकी नहीं।'); }
+      draw(); box.querySelector(`[data-q="${a}"]`).focus(); }; draw();
+  }
+});

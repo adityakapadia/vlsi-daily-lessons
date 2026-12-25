@@ -1,6 +1,6 @@
 {
 let remote = {};
-const ready = d => d === 1 || !!CH[d];
+const ready = d => d <= LAST;
 const best = d => { const a = localDay(d), b = remote['day' + d]; return !a ? b : !b ? a : (b.updatedAt || 0) > (a.updatedAt || 0) ? b : a; };
 const chip = l => { const p = best(l.day), st = p?.status === 'complete' ? 'ok' : p?.startedAt ? 'run' : '';
   const t = `<b>${l.day}</b> ${esc(l.name)}`;

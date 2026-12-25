@@ -45,7 +45,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:6px 8px
 select,input,textarea{width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
 .lab table{max-width:560px}label{display:block;font-weight:600;margin:14px 0 4px}
 fieldset{border:0;border-top:2px solid var(--line);margin:0;padding:14px 0}legend{font-weight:600;font-size:18px;float:left;width:100%;margin-bottom:6px}legend+*{clear:both}
-fieldset label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;font-weight:400;cursor:pointer}
+fieldset label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;font-weight:400;cursor:pointer}fieldset label span{min-width:0;overflow-wrap:anywhere}
 input[type=radio]{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--blue)}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:48px}#save{font-size:15px;color:var(--mute);text-align:center}
 #final:not(:empty){background:var(--amber);color:#0d1016;border-radius:16px;padding:18px;margin:16px 0}#final p{margin:0 0 6px}#final h4{margin-top:0;font-size:24px}

@@ -1,7 +1,5 @@
 // English text for chapters-01.js. Same step, quiz and option order as the Hindi file; answers and code come from there.
-// EN(day, pairs): the same practice generator, with its sentences swapped for English
-const EN = (d, pairs) => () => { const x = CH[d].lab.gen(), t = s => [...pairs, ['।', '.']].reduce((a, [f, r]) => a.replaceAll(f, r), s); return {...x, q: t(x.q), why: t(x.why)}; };
-const HE = 'Book: Harris and Harris, <i>Digital Design and Computer Architecture</i>, ', WE = 'Book: Weste and Harris, <i>CMOS VLSI Design</i>, ';
+// EN(day, pairs) from chapters-lib.js: the same practice generator, with its sentences swapped for English
 
 CH_EN[2] = {title: 'FSM RTL and reset', goal: 'You can only trust an FSM if its reset is right. Today you compare async and sync reset, then repair a broken FSM.',
 steps: [

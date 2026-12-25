@@ -1,9 +1,4 @@
 // Week 1: 28 दिसंबर से 1 जनवरी। Key = दिन का number (course.js के क्रम से)
-const CH = {};
-const pick = a => a[Math.floor(Math.random() * a.length)], rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const NPTEL = '<a href="https://nptel.ac.in/courses/106105165/">NPTEL: Hardware Modeling using Verilog</a>, IIT Kharagpur';
-const HH = 'पुस्तक: Harris और Harris, <i>Digital Design and Computer Architecture</i>, ';
-const RES = `$display("RESULT %s checks=%0d errors=%0d", (errors == 0) ? "PASS" : "FAIL", checks, errors);`;
 
 CH[2] = {title: 'FSM का RTL और reset', goal: 'Reset सही हो तभी FSM का हर अगला कदम भरोसेमंद होता है। आज async और sync reset का फर्क देखेंगे और एक गलत FSM को ठीक करेंगे।',
 steps: [
@@ -252,5 +247,3 @@ module tb;
   end
 endmodule`},
 why: 'Pointer में एक अतिरिक्त bit न हो तो full और empty में फर्क क्यों नहीं हो सकता?', refs: [NPTEL + '.', HH + 'memory arrays वाला भाग.']};
-function r1(x) { return Math.round(x * 10) / 10; }
-function r2x(x) { return Math.round(x * 100) / 100; }

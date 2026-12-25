@@ -1,0 +1,16 @@
+// Which files hold which days. A lesson page loads only what its day needs. Extend this list with each new batch.
+const PARTS = [
+  [2, 6, 'chapters-01', 'chapters-01.en'],
+  [7, 26, 'chapters-02', 'chapters-02.en'],
+  [27, 46, 'tasks-03', 'chapters-03'],
+  [47, 56, 'tasks-04', 'chapters-04'],
+  [57, 66, 'tasks-04', 'chapters-05'],
+  [67, 76, 'tasks-06', 'chapters-06'],
+  [77, 91, 'tasks-06', 'chapters-07'],
+  [92, 103, 'tasks-08', 'chapters-08']];
+// Review days take practice questions from these earlier days
+const REVIEW = {90: [69, 77], 91: [67], 92: [27, 47], 93: [67, 77]};
+const LAST = PARTS[PARTS.length - 1][1];
+const filesFor = d => [...new Set([...(REVIEW[d] || []), d].flatMap(x => PARTS.filter(p => x >= p[0] && x <= p[1]).flatMap(p => p.slice(2))))].map(f => f + '.js');
+// Scripts added with async = false run in the order given
+const loadAll = list => list.forEach(f => { const s = document.createElement('script'); s.async = false; s.src = f; document.body.append(s); });
