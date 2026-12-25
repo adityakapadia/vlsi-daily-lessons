@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 1: FSM</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="site.css"></head><body>
+<header class="band top">
+  <h1>VLSI रोज़ का पाठ</h1>
+  <p id="due"></p>
+  <nav class="scroll"><a href="day1.html" aria-current="page">Day 1 का पाठ</a><a href="index.html">पूरा course</a></nav>
+</header>
+<main id="v-lesson">
+  <div class="band"><h2>Day 1: 1011 पहचानने वाली मशीन</h2>
+  <p>FSM का पूरा चक्कर: state diagram, waveform, Verilog और जाँच। Page पर करीब 50 मिनट, फिर simulator पर 30 से 40 मिनट।</p>
+  <ol id="route"></ol></div>
+
+  <section class="band" data-s="run"><h3>मशीन चलाकर देखें</h3>
+    <p>Input में एक-एक bit आती है। जब भी आखिरी चार bits <b>1011</b> हों, मशीन को <code>found = 1</code> देना है। मशीन पुरानी bits store नहीं करती। वह सिर्फ यह याद रखती है कि <b>pattern का कितना हिस्सा मिल चुका है</b>। इसी याद को state कहते हैं।</p>
+    <div class="play"><div class="scroll" id="dia1"></div>
+      <div class="bar"><button id="b0" class="zero">0 भेजें</button><button id="b1" class="one">1 भेजें</button><button id="demo" class="plain">1011011 चलाएँ</button><button id="rst" class="plain">Reset</button></div>
+      <p id="say1" class="say" aria-live="polite"></p><div class="scroll" id="wav1"></div></div>
+    <p><b>खुद करें:</b> 1 0 1 1 भेजकर <b>S4</b> तक पहुँचें, फिर बिना reset किए सिर्फ तीन और bits में दोबारा <b>S4</b> पर पहुँचें। दोनों matches बीच की एक <b>1</b> साझा करते हैं, इसलिए इसे overlapping detector कहते हैं।</p>
+  </section>
+
+  <section class="band" data-s="rule"><h3>Arrow कहाँ जाएगा, यह नियम से निकलता है</h3>
+    <p>State diagram रटना नहीं है। गलत bit आने पर हमेशा S0 पर लौटना सबसे आम गलती है। सही नियम यह है: <b>अब तक की bits का सबसे लंबा अंत ढूँढें जो pattern की शुरुआत भी हो।</b> उसकी लंबाई ही अगली state है।</p>
+    <div class="play"><p class="q" id="rq"></p><div class="bar" id="ropts"></div><div id="rans" aria-live="polite"></div></div>
+    <p id="rscore"></p>
+  </section>
+
+  <section class="band" data-s="mm"><h3>Moore और Mealy में एक clock का फर्क</h3>
+    <p><b>Moore</b> का output सिर्फ state से बनता है। <b>Mealy</b> का output state और मौजूदा input, दोनों से बनता है, इसलिए वह उसी cycle में दिख जाता है। नीचे किसी bit को दबाकर बदलें और दोनों outputs की तुलना करें।</p>
+    <div class="play"><div class="bar bits" id="mbits"></div><div class="scroll" id="wav3"></div><p class="say" id="say3"></p></div>
+    <div class="two"><div><h4>Moore</h4><p>1011 के लिए 5 states। Output एक clock बाद आता है, पर पूरे cycle स्थिर रहता है। अगर state से output बनाने में कई bits की logic हो, तो glitch यहाँ भी आ सकता है। पूरी सुरक्षा के लिए output को register करें।</p></div>
+    <div><h4>Mealy</h4><p>4 states काफी हैं और जवाब जल्दी मिलता है। कीमत यह है कि input का glitch सीधे output तक पहुँच सकता है और input से output तक combinational timing path बनता है।</p></div></div>
+  </section>
+
+  <section class="band" data-s="rtl"><h3>Diagram से Verilog तक</h3>
+    <p>तीन हिस्से अलग रखें: state register, next-state logic और output logic। पहले सही code पढ़ें, फिर तीनों गलतियाँ खोलें। हर नतीजा इसी code को 500 random bits वाले testbench पर Icarus Verilog में चलाकर लिया गया है।</p>
+    <div class="play"><div class="bar" id="ctabs"></div><pre id="code" tabindex="0"></pre><div id="cnote" aria-live="polite"></div></div>
+  </section>
+
+  <section class="band" data-s="lab"><h3>Lab: आपका 1101 detector</h3>
+    <p>अब pattern <b>1101</b> है, overlapping और Moore। हर state के लिए अगली state चुनें। S1 का मतलब "1", S2 का "11", S3 का "110" और S4 का "1101" मिल चुका है।</p>
+    <div class="play lab"><table><thead><tr><th>State</th><th>bit 0 आए</th><th>bit 1 आए</th></tr></thead><tbody id="ltab"></tbody></table>
+      <div class="scroll" id="dia5"></div>
+      <div class="bar"><button id="check" class="go">मशीन की जाँच करें</button></div><div id="lres" aria-live="polite"></div></div>
+    <p>जाँच एक <b>golden model</b> से होती है, जो सीधे आखिरी चार bits देखता है। Page 1 से 10 bits तक के सभी 2046 inputs चलाता है और सबसे छोटा input दिखाता है जहाँ दोनों अलग हों। Design Verification का मूल विचार यही है।</p>
+  </section>
+
+  <section class="band" data-s="quiz"><h3>छह सवाल, पास होने के लिए पाँच सही</h3>
+    <p>पहली कोशिश का score अलग से दर्ज होता है, क्योंकि उसी से पता चलता है कि क्या दोहराना है।</p>
+    <div id="quiz"></div><div class="bar"><button id="qgo" class="go">जवाब जाँचें</button></div><p id="qres" class="say" aria-live="polite"></p>
+  </section>
+
+  <section class="band" data-s="done"><h3>Simulator पर चलाएँ और Day 1 पूरा करें</h3>
+    <p><a href="https://www.edaplayground.com">EDA Playground</a> खोलें और login करें। नीचे का testbench बाईं तरफ रखें। दाईं तरफ अपना <code>seq1101</code> लिखें और Icarus Verilog चुनकर Run करें। Lab वाली table ही आपका next-state logic है।</p>
+    <div class="two code2"><div><h4>Module के ports</h4><button class="plain" data-copy="p">Copy</button><pre id="cp"></pre></div>
+    <div><h4>Testbench</h4><button class="plain" data-copy="t">Copy</button><pre id="ct"></pre></div></div>
+    <form id="fb">
+      <label for="f-out">Simulation की RESULT वाली line</label><input id="f-out" placeholder="RESULT ... checks=... errors=... hits=...">
+      <label for="f-why">अपने शब्दों में: 1101 detector में S4 पर 1 आने पर आपने वह state क्यों चुनी?</label><textarea id="f-why" rows="3"></textarea>
+      <div class="two"><div><label for="f-hard">पाठ कैसा लगा?</label><select id="f-hard"><option value="">चुनें</option><option>बहुत आसान</option><option>ठीक</option><option>कठिन</option></select></div>
+      <div><label for="f-conf">बिना देखे नया FSM बना लेंगे?</label><select id="f-conf"><option value="">चुनें</option><option>हाँ, अकेले</option><option>थोड़ी मदद से</option><option>अभी नहीं</option></select></div></div>
+      <label for="f-note">कहाँ अटके, या अगले पाठ में क्या बदलें? (ज़रूरी नहीं)</label><textarea id="f-note" rows="2"></textarea>
+      <ul id="todo"></ul>
+      <div class="bar"><button id="submit" class="go" type="submit">Day 1 पूरा करें</button><button id="help" class="plain" type="button">अटक गया हूँ, अभी तक का काम भेजें</button></div>
+    </form>
+    <div id="final" aria-live="polite"></div>
+    <h4>इस पाठ के references</h4>
+    <ul><li><a href="https://nptel.ac.in/courses/106105165/">NPTEL: Hardware Modeling using Verilog</a>, प्रो. इंद्रनील सेनगुप्ता, IIT Kharagpur। FSM के लिए lectures 23 और 24.</li>
+    <li><a href="https://homepages.thm.de/~hg53/hes-ws2122/aufgabe1/CummingsSNUG1998SJ_FSM.pdf">Clifford Cummings: State Machine Coding Styles for Synthesis</a>। दो always block वाली शैली का classic paper.</li>
+    <li>पुस्तक: Harris और Harris, <i>Digital Design and Computer Architecture</i>, sequential logic वाला अध्याय। College library में देखें.</li></ul>
+  </section>
+  <div class="band foot"><button id="prev" class="plain">पिछला</button><span id="save"></span><button id="next" class="go">अगला</button></div>
+</main>
+<script src="course.js"></script><script src="lib.js"></script><script src="sync.js"></script><script src="code1.js"></script><script src="day1.js"></script>
+</body></html>
