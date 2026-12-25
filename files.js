@@ -15,9 +15,11 @@ const PARTS = [
   [144, 156, 'tasks-11', 'tasks-13', 'chapters-13'],
   [157, 168, 'tasks-11', 'tasks-13', 'chapters-14'],
   [169, 178, 'tasks-15', 'chapters-15'],
-  [179, 188, 'tasks-15', 'chapters-16']];
+  [179, 188, 'tasks-15', 'chapters-16'],
+  [189, 203, 'tasks-17', 'chapters-17'],
+  [204, 213, 'chapters-18']];
 // Review days take practice questions from these earlier days
-const REVIEW = {90: [69, 77], 91: [67], 92: [27, 47], 93: [67, 77], 117: [7, 77], 118: [27, 47], 123: [67, 77, 92]};
+const REVIEW = {90: [69, 77], 91: [67], 92: [27, 47], 93: [67, 77], 117: [7, 77], 118: [27, 47], 123: [67, 77, 92], 212: [7, 27, 47, 179], 213: [27, 47]};
 const LAST = PARTS[PARTS.length - 1][1];
 const filesFor = d => [...new Set([...(REVIEW[d] || []), d].flatMap(x => PARTS.filter(p => x >= p[0] && x <= p[1]).flatMap(p => p.slice(2))))].map(f => f + '.js');
 // Scripts added with async = false run in the order given

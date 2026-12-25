@@ -56,3 +56,33 @@ const EN = (d, pairs) => () => { const x = CH[d].lab.gen(), t = s => [...pairs, 
 const HE = 'Book: Harris and Harris, <i>Digital Design and Computer Architecture</i>, ', WE = 'Book: Weste and Harris, <i>CMOS VLSI Design</i>, ';
 // SystemVerilog testbench: head holds module and signals, body ends inside an open initial block
 const svTB = (head, body) => `\`timescale 1ns/1ps\n${head}\n  int checks = 0, errors = 0;\n  function void expect_eq(string what, int got, int want);\n    checks++;\n    if (got != want) begin\n      errors++;\n      if (errors <= 5) $display("ERROR t=%0t %s: got %0d, expected %0d", $time, what, got, want);\n    end\n  endfunction\n${body}\n    ${RES}\n    $finish;\n  end\nendmodule`;
+// Python task: the checker goes below the solution. Four spaces in front of each line, but not inside a text in triple quotes
+const pyIndent = s => { let open = false; return s.split('\n').map(l => { const out = l && !open ? '    ' + l : l; if (l.split('"""').length % 2 === 0) open = !open; return out; }).join('\n'); };
+const pyTask = (design, body, top = '') => ({design, sv: 'py', tb: String.raw`# checker: paste this below your code, in the same file
+import sys
+${top}
+checks = errors = 0
+
+
+def check(what, call, want):
+    """Run call() and compare. An exception counts as an error, it does not end the run."""
+    global checks, errors
+    checks += 1
+    try:
+        got = call()
+    except (Exception, SystemExit) as e:
+        got = f"{type(e).__name__}: {e}"
+    if got != want:
+        errors += 1
+        if errors <= 5:
+            print(f"ERROR {what}: got {got!r}, expected {want!r}")
+
+
+def main():
+${pyIndent(body)}
+    print(f"RESULT {'FAIL' if errors else 'PASS'} checks={checks} errors={errors}")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())`});

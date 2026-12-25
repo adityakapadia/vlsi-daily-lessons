@@ -2,36 +2,7 @@
 // sv: 'py' marks a Python task: the checker goes below the solution, in one file.
 const TASK15 = {};
 {
-// Four spaces in front of each line, but not inside a text in triple quotes
-const indent = s => { let open = false; return s.split('\n').map(l => { const out = l && !open ? '    ' + l : l; if (l.split('"""').length % 2 === 0) open = !open; return out; }).join('\n'); };
-const P = (n, design, body, top = '') => { TASK15[n] = {design, sv: 'py', tb: String.raw`# checker: paste this below your code, in the same file
-import sys
-${top}
-checks = errors = 0
-
-
-def check(what, call, want):
-    """Run call() and compare. An exception counts as an error, it does not end the run."""
-    global checks, errors
-    checks += 1
-    try:
-        got = call()
-    except (Exception, SystemExit) as e:
-        got = f"{type(e).__name__}: {e}"
-    if got != want:
-        errors += 1
-        if errors <= 5:
-            print(f"ERROR {what}: got {got!r}, expected {want!r}")
-
-
-def main():
-${indent(body)}
-    print(f"RESULT {'FAIL' if errors else 'PASS'} checks={checks} errors={errors}")
-    return 1 if errors else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())`}; };
+const P = (n, ...x) => { TASK15[n] = pyTask(...x); };
 const R = String.raw;
 
 P(169, R`import re
